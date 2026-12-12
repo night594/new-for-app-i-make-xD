@@ -48,7 +48,7 @@ type PrimaryView = 'studio' | 'vocabulary' | 'progress' | 'prompt' | 'guide';
 type RightPanelTab = 'learning' | 'vocabulary' | 'ideas' | 'progress' | 'prompt' | 'guide';
 type MobileTab = 'coach' | 'write' | 'ideas' | 'vocab' | 'more';
 
-const ONBOARDING_STORAGE_KEY = 'mindspark_onboarding_seen_v1';
+const ONBOARDING_STORAGE_KEY = 'mindspark_onboarding_seen_v2';
 
 export default function App() {
   const [appState, setAppState] = useState<AppPersistedState>(() => loadAppState());
@@ -755,11 +755,11 @@ export default function App() {
           >
             {(
               [
-                ['studio', 'Coaching Studio'],
-                ['vocabulary', 'Vocabulary Bank'],
-                ['progress', 'My Progress'],
-                ['prompt', 'System Prompt'],
-                ['guide', 'Pedagogical Guide'],
+                ['studio', 'Coach'],
+                ['vocabulary', 'Vocabulary'],
+                ['progress', 'Progress'],
+                ['prompt', 'Prompt'],
+                ['guide', 'Guide'],
               ] as const
             ).map(([viewKey, label]) => {
               const active = primaryView === viewKey;
@@ -833,6 +833,49 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
+        {/* Prominent Top Vietnamese Quick-Guide Banner */}
+        <section
+          aria-label="Hướng dẫn nhanh"
+          className="mb-4 rounded-2xl border border-cyan-200 bg-cyan-50/85 p-3.5 shadow-xs sm:p-4 dark:border-cyan-900/70 dark:bg-cyan-950/35"
+        >
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
+              <h2 className="font-display text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+                Bạn cần làm gì?
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowOnboarding(true)}
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-cyan-700 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-cyan-800"
+            >
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Hướng dẫn</span>
+            </button>
+          </div>
+          <div className="grid gap-2 text-xs sm:grid-cols-3">
+            <div className="rounded-xl border border-cyan-200/80 bg-white px-3 py-2 dark:border-cyan-900/50 dark:bg-[#111C22]">
+              <span className="font-semibold text-cyan-800 dark:text-cyan-300">1. Chọn chủ đề:</span>{' '}
+              <span className="text-slate-700 dark:text-slate-300">
+                Nhập đề bài vào chat &amp; trả lời gợi ý.
+              </span>
+            </div>
+            <div className="rounded-xl border border-cyan-200/80 bg-white px-3 py-2 dark:border-cyan-900/50 dark:bg-[#111C22]">
+              <span className="font-semibold text-cyan-800 dark:text-cyan-300">2. Gom ý &amp; từ:</span>{' '}
+              <span className="text-slate-700 dark:text-slate-300">
+                Lưu từ B1–B2 hay lên Idea Board.
+              </span>
+            </div>
+            <div className="rounded-xl border border-cyan-200/80 bg-white px-3 py-2 dark:border-cyan-900/50 dark:bg-[#111C22]">
+              <span className="font-semibold text-cyan-800 dark:text-cyan-300">3. Tự viết &amp; sửa:</span>{' '}
+              <span className="text-slate-700 dark:text-slate-300">
+                Viết 120–150 từ &amp; bấm Submit Draft.
+              </span>
+            </div>
+          </div>
+        </section>
+
         {/* Introduction / Hero Section */}
         <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-[#111C22]">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
@@ -886,10 +929,10 @@ export default function App() {
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#111C22]">
               <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
                 <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-slate-100">
-                  {primaryView === 'vocabulary' && 'Vocabulary Bank'}
-                  {primaryView === 'progress' && 'My Progress'}
-                  {primaryView === 'prompt' && 'Authoritative System Prompt'}
-                  {primaryView === 'guide' && 'Pedagogical Guide'}
+                  {primaryView === 'vocabulary' && 'Vocabulary'}
+                  {primaryView === 'progress' && 'Progress'}
+                  {primaryView === 'prompt' && 'System Prompt'}
+                  {primaryView === 'guide' && 'Guide'}
                 </h2>
                 <button
                   type="button"

@@ -143,7 +143,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
-            Independent Writing — Your Ideas, Your Words
+            Independent Writing
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             Write a coherent 120–150 word paragraph independently. Drafts auto-save locally.

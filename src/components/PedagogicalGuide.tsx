@@ -41,11 +41,22 @@ export const PedagogicalGuide: React.FC = () => {
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111C22]">
         <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
-          How MindSpark Works
+          MindSpark Guide
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-          Core philosophy: <strong className="text-cyan-800 dark:text-cyan-300">You are the GUIDE. I am the MAIN WRITER.</strong> (Thầy cô AI đóng vai người hướng dẫn; học sinh là người trực tiếp tư duy và viết bài.)
+          Core philosophy: <strong className="text-cyan-800 dark:text-cyan-300">You are the GUIDE. I am the MAIN WRITER.</strong> (AI dẫn dắt tư duy; bạn là người trực tiếp viết bài.)
         </p>
+        <div className="mt-3 grid gap-2 text-xs sm:grid-cols-3">
+          <div className="rounded-lg border border-slate-200 bg-[#F6FAFA] p-2.5 dark:border-slate-800 dark:bg-slate-900/50">
+            <strong className="text-cyan-800 dark:text-cyan-300">1. Chat mở ý:</strong> Nhập chủ đề bất kỳ và trả lời câu hỏi gợi ý.
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-[#F6FAFA] p-2.5 dark:border-slate-800 dark:bg-slate-900/50">
+            <strong className="text-cyan-800 dark:text-cyan-300">2. Gom ý &amp; từ:</strong> Lưu từ vựng và ghi ý vào Idea Board.
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-[#F6FAFA] p-2.5 dark:border-slate-800 dark:bg-slate-900/50">
+            <strong className="text-cyan-800 dark:text-cyan-300">3. Tự viết &amp; sửa:</strong> Viết 120–150 từ, nộp bài và tự chỉnh sửa.
+          </div>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -66,7 +77,7 @@ export const PedagogicalGuide: React.FC = () => {
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111C22]">
         <h4 className="font-display mb-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-          The 8 Flexible Learning Stages
+          8 Writing Stages
         </h4>
         <div className="grid gap-2 sm:grid-cols-2">
           {LEARNING_STAGES.map((st) => (

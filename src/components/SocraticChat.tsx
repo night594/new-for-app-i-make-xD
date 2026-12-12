@@ -213,7 +213,7 @@ export const SocraticChat: React.FC<SocraticChatProps> = ({
       <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
         <div>
           <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-            Live Socratic Dialogue
+            Socratic Coach
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             You are the main writer · English &amp; Vietnamese supported

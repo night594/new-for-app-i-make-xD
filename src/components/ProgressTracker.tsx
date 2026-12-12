@@ -41,7 +41,7 @@ export const ProgressTracker: React.FC<ProgressTrackerProps> = ({
       {/* Actual Learning Activity Summary */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111C22]">
         <h3 className="font-display mb-3 text-base font-semibold text-slate-900 dark:text-slate-100">
-          Learning Activity Records
+          Activity
         </h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {[
@@ -106,7 +106,7 @@ export const ProgressTracker: React.FC<ProgressTrackerProps> = ({
       {/* Writing Skills Evidence */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111C22]">
         <h3 className="font-display mb-3 text-base font-semibold text-slate-900 dark:text-slate-100">
-          Writing Skills Evidence
+          Writing Skills
         </h3>
         <div className="space-y-2.5">
           {WRITING_SKILLS_LIST.map((skill) => {
@@ -151,7 +151,7 @@ export const ProgressTracker: React.FC<ProgressTrackerProps> = ({
       {/* Vocabulary Development */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111C22]">
         <h3 className="font-display mb-3 text-base font-semibold text-slate-900 dark:text-slate-100">
-          Vocabulary Development
+          Vocabulary
         </h3>
         <div className="grid gap-3 text-xs sm:grid-cols-2">
           <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">

@@ -24,7 +24,7 @@ export const StageTracker: React.FC<StageTrackerProps> = ({
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-            Writing Journey · Stage {activeStage.id} of 8
+            Stage {activeStage.id} of 8
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             {activeStage.title} ({activeStage.vietnamese}) — {activeStage.shortDesc}

@@ -104,7 +104,7 @@ export const SessionManagerModal: React.FC<SessionManagerModalProps> = ({
         <div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
           <div>
             <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
-              Saved Sessions &amp; Learning Data
+              Sessions &amp; Data
             </h2>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               Your sessions, drafts, and vocabulary are saved locally in your browser on this device. Export a JSON backup anytime to transfer devices.
