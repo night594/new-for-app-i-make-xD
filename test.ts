@@ -11,6 +11,7 @@ import {
   type CoachRequestBody,
   type GeminiClientLike,
 } from './src/server/coachService.ts';
+import { evaluateWritingSubmission } from './src/server/examinerService.ts';
 import { AUTHORITATIVE_SYSTEM_PROMPT, WELCOME_MESSAGE } from './src/shared/systemPrompt.ts';
 import { createEmptyIdeaBoard, createEmptyLearningRecords } from './src/utils/storage.ts';
 
@@ -235,7 +236,99 @@ async function runTests() {
   }
   console.log('PASS 7: HTTP endpoints (/api/health, /api/coach/chat) & secret isolation verified.');
 
-  console.log('\nAll 7 automated mocked tests PASSED.');
+  // 8. Native Examiner Evaluation service & /api/writing/evaluate endpoint
+  const mockExaminerClient: GeminiClientLike = {
+    async generateCoachJson({ contents }) {
+      assert.ok(contents.includes('IELTS Band Score'), 'Selected scoring scale must reach prompt');
+      return JSON.stringify({
+        overallScore: {
+          scaleLabel: 'IELTS Band Score (0.0 - 9.0)',
+          scoreValue: 'Band 6.5',
+          taskCompletionComment:
+            'Bài viết trả lời đúng trọng tâm đề bài, bố cục rõ ràng nhưng cần cải thiện tính chính xác ngữ pháp.',
+        },
+        strengths: [
+          'Câu mở bài nêu quan điểm rõ ràng ngay từ đầu.',
+          'Sử dụng tốt từ nối "Furthermore" để phát triển ý.',
+        ],
+        errorCorrections: [
+          {
+            originalSentence: 'Students can learning faster with phones.',
+            correctedSentence: 'Students can learn faster with smartphones.',
+            explanation: 'Sau động từ khuyết thiếu "can" cần dùng động từ nguyên mẫu "learn".',
+          },
+        ],
+        upgrades: [
+          {
+            original: 'very good for study',
+            upgraded: 'highly conducive to academic learning',
+            note: 'Cụm từ trang trọng và tự nhiên hơn trong văn viết học thuật.',
+          },
+        ],
+        rewrittenVersion:
+          'Smartphones can be highly conducive to academic learning when used responsibly in class, as they allow students to access reliable information quickly.',
+      });
+    },
+  };
+
+  const evalResult = await evaluateWritingSubmission(
+    {
+      draft: 'Students can learning faster with phones. Phones are very good for study.',
+      topic: 'Smartphones in class',
+      scoringScale: 'ielts_band',
+    },
+    mockExaminerClient,
+    'gemini-4-hydrogen'
+  );
+  assert.equal(evalResult.scale, 'ielts_band');
+  assert.equal(evalResult.overallScore.scoreValue, 'Band 6.5');
+  assert.equal(evalResult.strengths.length, 2);
+  assert.equal(evalResult.errorCorrections.length, 1);
+  assert.equal(evalResult.upgrades.length, 1);
+  assert.ok(evalResult.rewrittenVersion.length > 20);
+
+  const evalApp = createApp({
+    geminiClient: mockFeedbackClient,
+    examinerClient: mockExaminerClient,
+    model: 'gemini-4-hydrogen',
+  });
+  const evalServer = http.createServer(evalApp);
+  await new Promise<void>((resolve) => evalServer.listen(0, '127.0.0.1', resolve));
+  const evalAddr = evalServer.address();
+  assert.ok(evalAddr && typeof evalAddr === 'object');
+  const evalBaseUrl = `http://127.0.0.1:${evalAddr.port}`;
+
+  try {
+    const emptyRes = await fetch(`${evalBaseUrl}/api/writing/evaluate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ draft: '   ', scoringScale: 'scale_10' }),
+    });
+    assert.equal(emptyRes.status, 400);
+
+    const okRes = await fetch(`${evalBaseUrl}/api/writing/evaluate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        draft: 'Students can learning faster with phones.',
+        topic: 'Smartphones in class',
+        scoringScale: 'ielts_band',
+      }),
+    });
+    assert.equal(okRes.status, 200);
+    const okBody = (await okRes.json()) as {
+      ok: boolean;
+      data: { overallScore: { scoreValue: string }; rewrittenVersion: string };
+    };
+    assert.equal(okBody.ok, true);
+    assert.equal(okBody.data.overallScore.scoreValue, 'Band 6.5');
+    assert.ok(okBody.data.rewrittenVersion.includes('academic learning'));
+  } finally {
+    evalServer.close();
+  }
+  console.log('PASS 8: Native Examiner 5-part evaluation & /api/writing/evaluate verified.');
+
+  console.log('\nAll 8 automated mocked tests PASSED.');
   console.log(
     'Note: Live Gemini API verification requires a valid GEMINI_API_KEY configured in the server environment.'
   );

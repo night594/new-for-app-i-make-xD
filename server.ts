@@ -10,13 +10,22 @@ import {
   type CoachRequestBody,
   type GeminiClientLike,
 } from './src/server/coachService.ts';
+import {
+  createLiveExaminerClient,
+  evaluateWritingSubmission,
+  type EvaluateWritingBody,
+} from './src/server/examinerService.ts';
 
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function createApp(options?: { geminiClient?: GeminiClientLike; model?: string }) {
+export function createApp(options?: {
+  geminiClient?: GeminiClientLike;
+  examinerClient?: GeminiClientLike;
+  model?: string;
+}) {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
@@ -61,6 +70,41 @@ export function createApp(options?: { geminiClient?: GeminiClientLike; model?: s
       res.status(500).json({
         error: 'INTERNAL_ERROR',
         message: 'Unexpected server error while processing coaching request.',
+      });
+    }
+  });
+
+  app.post('/api/writing/evaluate', async (req, res) => {
+    try {
+      const apiKey = process.env.GEMINI_API_KEY?.trim();
+      const client =
+        options?.examinerClient ||
+        options?.geminiClient ||
+        (apiKey ? createLiveExaminerClient(apiKey) : null);
+
+      if (!client) {
+        res.status(503).json({
+          error: 'MISSING_API_KEY',
+          message:
+            'Gemini API key is not configured on the server. Please configure GEMINI_API_KEY in Settings > Secrets.',
+        });
+        return;
+      }
+
+      const body = req.body as EvaluateWritingBody;
+      const result = await evaluateWritingSubmission(body, client, getModel());
+      res.json({ ok: true, data: result });
+    } catch (err) {
+      if (err instanceof CoachApiError) {
+        res.status(err.status).json({
+          error: err.code,
+          message: err.message,
+        });
+        return;
+      }
+      res.status(500).json({
+        error: 'INTERNAL_ERROR',
+        message: 'Unexpected server error while evaluating writing draft.',
       });
     }
   });

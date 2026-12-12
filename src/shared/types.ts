@@ -103,6 +103,33 @@ export interface ChatMessage {
   };
 }
 
+export type ScoringScale = 'scale_10' | 'ielts_band' | 'cefr_level';
+
+export interface ExaminerErrorCorrection {
+  originalSentence: string;
+  correctedSentence: string;
+  explanation: string;
+}
+
+export interface ExaminerUpgradeSuggestion {
+  original: string;
+  upgraded: string;
+  note: string;
+}
+
+export interface ExaminerEvaluation {
+  scale: ScoringScale;
+  overallScore: {
+    scaleLabel: string;
+    scoreValue: string;
+    taskCompletionComment: string;
+  };
+  strengths: string[];
+  errorCorrections: ExaminerErrorCorrection[];
+  upgrades: ExaminerUpgradeSuggestion[];
+  rewrittenVersion: string;
+}
+
 export interface DraftVersion {
   id: string;
   versionNumber: number;
@@ -111,6 +138,7 @@ export interface DraftVersion {
   submittedAt: string;
   feedback?: DiagnosticFeedbackDetails | null;
   feedbackMarkdown?: string;
+  examinerEvaluation?: ExaminerEvaluation | null;
 }
 
 export interface WritingSession {

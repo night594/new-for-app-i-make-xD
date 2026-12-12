@@ -30,8 +30,10 @@ import type {
   CoachRequestMode,
   CoachStructuredResponse,
   DraftVersion,
+  ExaminerEvaluation,
   IdeaCategoryKey,
   LearningStageId,
+  ScoringScale,
   VocabStatus,
   VocabularyItem,
   WritingSession,
@@ -57,6 +59,12 @@ export default function App() {
   const [mobileTab, setMobileTab] = useState<MobileTab>('coach');
   const [independentMode, setIndependentMode] = useState(false);
   const [isCoachLoading, setIsCoachLoading] = useState(false);
+  const [isEvaluatingDraft, setIsEvaluatingDraft] = useState(false);
+  const [evaluationError, setEvaluationError] = useState<string | null>(null);
+  const [lastEvaluationAttempt, setLastEvaluationAttempt] = useState<{
+    isRevision: boolean;
+    scoringScale: ScoringScale;
+  } | null>(null);
   const [showNewSessionConfirm, setShowNewSessionConfirm] = useState(false);
   const [showSessionModal, setShowSessionModal] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
@@ -64,6 +72,24 @@ export default function App() {
     return window.localStorage.getItem(ONBOARDING_STORAGE_KEY) !== 'true';
   });
   const [lastSuggestedStage, setLastSuggestedStage] = useState<LearningStageId | null>(null);
+  const [flashTarget, setFlashTarget] = useState<
+    'quick-guide' | 'pedagogical-guide' | 'sessions-btn' | null
+  >(null);
+
+  const triggerFlash = (
+    target: 'quick-guide' | 'pedagogical-guide' | 'sessions-btn'
+  ) => {
+    setFlashTarget(null);
+    requestAnimationFrame(() => {
+      setFlashTarget(target);
+    });
+  };
+
+  useEffect(() => {
+    if (!flashTarget) return;
+    const timer = setTimeout(() => setFlashTarget(null), 1300);
+    return () => clearTimeout(timer);
+  }, [flashTarget]);
 
   const handleCloseOnboarding = () => {
     setShowOnboarding(false);
@@ -537,21 +563,124 @@ export default function App() {
     });
   };
 
-  const handleSubmitDraft = (isRevision: boolean) => {
-    if (!activeSession.currentDraft.trim() || isCoachLoading) return;
-    setIndependentMode(false);
-    setPrimaryView('studio');
-    setMobileTab('coach');
-    const mode: CoachRequestMode = isRevision ? 'revision_feedback' : 'draft_feedback';
-    const wordCount = countDraftWords(activeSession.currentDraft);
-    const label = isRevision
-      ? `I have revised my draft (${wordCount} words). Please give me diagnostic feedback on my improvements and what I should refine next.`
-      : `I have submitted my draft (${wordCount} words) for Diagnostic Feedback.`;
+  const handleSubmitDraft = async (isRevision: boolean, scoringScale: ScoringScale) => {
+    const draftText = activeSession.currentDraft.trim();
+    if (!draftText || isEvaluatingDraft) return;
 
-    dispatchCoachRequest(label, mode, {
-      stageOverride: 8,
-      isRevision,
-    });
+    setEvaluationError(null);
+    setLastEvaluationAttempt({ isRevision, scoringScale });
+    setIsEvaluatingDraft(true);
+
+    const previousDraft =
+      isRevision && activeSession.draftVersions.length > 0
+        ? activeSession.draftVersions[activeSession.draftVersions.length - 1].text
+        : undefined;
+
+    try {
+      const response = await fetch('/api/writing/evaluate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          draft: activeSession.currentDraft,
+          topic: activeSession.topic,
+          scoringScale,
+          isRevision,
+          previousDraft,
+        }),
+      });
+
+      const payload = (await response.json()) as {
+        ok?: boolean;
+        data?: ExaminerEvaluation;
+        message?: string;
+      };
+
+      if (!response.ok || !payload.ok || !payload.data) {
+        throw new Error(
+          payload.message || 'Không thể chấm bài lúc này. Vui lòng thử lại.'
+        );
+      }
+
+      const evaluation = payload.data;
+      const submittedDraftText = activeSession.currentDraft;
+
+      updateActiveSession((s) => {
+        const versionNumber = s.draftVersions.length + 1;
+        const draftVersion: DraftVersion = {
+          id: createId('draft'),
+          versionNumber,
+          text: submittedDraftText,
+          wordCount: countDraftWords(submittedDraftText),
+          submittedAt: new Date().toISOString(),
+          feedback: null,
+          feedbackMarkdown: '',
+          examinerEvaluation: evaluation,
+        };
+        return {
+          ...s,
+          currentStage: 8,
+          draftVersions: [...s.draftVersions, draftVersion],
+          completed: true,
+        };
+      });
+
+      setAppState((prev) => {
+        const records = { ...prev.learningRecords };
+        const nextBasicCounts = { ...records.repeatedBasicWords };
+        const draftLower = submittedDraftText.toLowerCase();
+
+        for (const word of BASIC_OVERUSED_WORDS) {
+          const matches = draftLower.match(new RegExp(`\\b${word}\\b`, 'g'));
+          if (matches && matches.length > 0) {
+            nextBasicCounts[word] = (nextBasicCounts[word] || 0) + matches.length;
+          }
+        }
+
+        const nextReused = [...records.reusedVocabulary];
+        const updatedVocab = prev.vocabularyBank.map((v) => {
+          const used = draftLower.includes(v.word.toLowerCase());
+          if (used && !nextReused.includes(v.word)) {
+            nextReused.push(v.word);
+          }
+          return used ? { ...v, reusedInDraft: true } : v;
+        });
+
+        const nextStrengths = [...records.observedStrengths];
+        for (const str of evaluation.strengths.slice(0, 3)) {
+          if (str && !nextStrengths.includes(str)) {
+            nextStrengths.push(str);
+          }
+        }
+
+        return {
+          ...prev,
+          vocabularyBank: updatedVocab,
+          learningRecords: {
+            ...records,
+            completedSessionsCount: activeSession.completed
+              ? records.completedSessionsCount
+              : records.completedSessionsCount + 1,
+            totalDraftsSubmitted: !isRevision
+              ? records.totalDraftsSubmitted + 1
+              : records.totalDraftsSubmitted,
+            totalRevisionsSubmitted: isRevision
+              ? records.totalRevisionsSubmitted + 1
+              : records.totalRevisionsSubmitted,
+            repeatedBasicWords: nextBasicCounts,
+            reusedVocabulary: nextReused,
+            observedStrengths: nextStrengths.slice(-15),
+          },
+        };
+      });
+    } catch (err) {
+      setEvaluationError(
+        err instanceof Error
+          ? err.message
+          : 'Lỗi kết nối khi chấm điểm bài viết. Vui lòng thử lại.'
+      );
+    } finally {
+      setIsEvaluatingDraft(false);
+    }
   };
 
   const handlePracticeWord = (
@@ -582,6 +711,8 @@ export default function App() {
       sessions: [fresh, ...prev.sessions],
     }));
     setLastSuggestedStage(null);
+    setEvaluationError(null);
+    setLastEvaluationAttempt(null);
     setIndependentMode(false);
     setShowNewSessionConfirm(false);
     setPrimaryView('studio');
@@ -595,6 +726,8 @@ export default function App() {
       theme: prev.theme,
     }));
     setLastSuggestedStage(null);
+    setEvaluationError(null);
+    setLastEvaluationAttempt(null);
   };
 
   const currentStageObj =
@@ -835,8 +968,13 @@ export default function App() {
       <main className="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
         {/* Prominent Top Vietnamese Quick-Guide Banner */}
         <section
+          id="top-quick-guide"
           aria-label="Hướng dẫn nhanh"
-          className="mb-4 rounded-2xl border border-cyan-200 bg-cyan-50/85 p-3.5 shadow-xs sm:p-4 dark:border-cyan-900/70 dark:bg-cyan-950/35"
+          className={`mb-4 rounded-2xl border bg-cyan-50/85 p-3.5 shadow-xs transition-shadow sm:p-4 dark:bg-cyan-950/35 ${
+            flashTarget === 'quick-guide'
+              ? 'animate-flash-once border-cyan-600 ring-2 ring-cyan-500/70 dark:border-cyan-400'
+              : 'border-cyan-200 dark:border-cyan-900/70'
+          }`}
         >
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -914,7 +1052,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowSessionModal(true)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-[#F6FAFA] px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-cyan-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border bg-[#F6FAFA] px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-cyan-50 dark:bg-slate-900 dark:text-slate-200 ${
+                  flashTarget === 'sessions-btn'
+                    ? 'animate-flash-once border-cyan-600 ring-2 ring-cyan-500/70 dark:border-cyan-400'
+                    : 'border-slate-200 dark:border-slate-700'
+                }`}
               >
                 <FolderArchive className="h-4 w-4 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
                 Sessions &amp; Data ({appState.sessions.length})
@@ -926,7 +1068,13 @@ export default function App() {
         {/* Desktop Secondary Full Views (when top nav selects Vocabulary, Progress, Prompt, Guide) */}
         {primaryView !== 'studio' ? (
           <div className="hidden lg:block">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#111C22]">
+            <div
+              className={`rounded-2xl border bg-white p-6 shadow-xs dark:bg-[#111C22] ${
+                flashTarget === 'pedagogical-guide' && primaryView === 'guide'
+                  ? 'animate-flash-once border-cyan-600 ring-2 ring-cyan-500/70 dark:border-cyan-400'
+                  : 'border-slate-200 dark:border-slate-800'
+              }`}
+            >
               <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
                 <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-slate-100">
                   {primaryView === 'vocabulary' && 'Vocabulary'}
@@ -998,7 +1146,8 @@ export default function App() {
                 draftVersions={activeSession.draftVersions}
                 timerSecondsRemaining={activeSession.timerSecondsRemaining}
                 independentMode={independentMode}
-                isSubmitting={isCoachLoading}
+                isSubmitting={isEvaluatingDraft}
+                evaluationError={evaluationError}
                 onChangeDraft={(text) =>
                   updateActiveSession((s) => ({ ...s, currentDraft: text }))
                 }
@@ -1007,6 +1156,13 @@ export default function App() {
                 }
                 onToggleIndependentMode={() => setIndependentMode((prev) => !prev)}
                 onSubmitDraft={handleSubmitDraft}
+                onRetryEvaluation={(scale) =>
+                  handleSubmitDraft(
+                    lastEvaluationAttempt?.isRevision ??
+                      activeSession.draftVersions.length > 0,
+                    scale
+                  )
+                }
               />
             </div>
 
@@ -1097,7 +1253,8 @@ export default function App() {
               draftVersions={activeSession.draftVersions}
               timerSecondsRemaining={activeSession.timerSecondsRemaining}
               independentMode={independentMode}
-              isSubmitting={isCoachLoading}
+              isSubmitting={isEvaluatingDraft}
+              evaluationError={evaluationError}
               onChangeDraft={(text) =>
                 updateActiveSession((s) => ({ ...s, currentDraft: text }))
               }
@@ -1106,6 +1263,13 @@ export default function App() {
               }
               onToggleIndependentMode={() => setIndependentMode((prev) => !prev)}
               onSubmitDraft={handleSubmitDraft}
+              onRetryEvaluation={(scale) =>
+                handleSubmitDraft(
+                  lastEvaluationAttempt?.isRevision ??
+                    activeSession.draftVersions.length > 0,
+                  scale
+                )
+              }
             />
           )}
 
@@ -1152,7 +1316,13 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111C22]">
+              <div
+                className={`rounded-2xl border bg-white p-4 dark:bg-[#111C22] ${
+                  flashTarget === 'pedagogical-guide' && rightTab === 'guide'
+                    ? 'animate-flash-once border-cyan-600 ring-2 ring-cyan-500/70 dark:border-cyan-400'
+                    : 'border-slate-200 dark:border-slate-800'
+                }`}
+              >
                 {renderRightPanelContent(
                   rightTab === 'vocabulary' || rightTab === 'ideas' ? 'learning' : rightTab
                 )}
@@ -1175,7 +1345,12 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
-              onClick={() => setShowOnboarding(true)}
+              onClick={() => {
+                setPrimaryView('studio');
+                setMobileTab('coach');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(() => triggerFlash('quick-guide'), 280);
+              }}
               className="font-medium text-cyan-800 hover:underline dark:text-cyan-300"
             >
               Hướng dẫn nhanh
@@ -1187,6 +1362,7 @@ export default function App() {
                 setMobileTab('more');
                 setRightTab('guide');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(() => triggerFlash('pedagogical-guide'), 280);
               }}
               className="hover:text-slate-800 hover:underline dark:hover:text-slate-200"
             >
@@ -1194,7 +1370,11 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setShowSessionModal(true)}
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                triggerFlash('sessions-btn');
+                setTimeout(() => setShowSessionModal(true), 320);
+              }}
               className="hover:text-slate-800 hover:underline dark:hover:text-slate-200"
             >
               Local Data &amp; Backup
@@ -1290,12 +1470,17 @@ export default function App() {
         onSwitchSession={(id) => {
           setAppState((prev) => ({ ...prev, activeSessionId: id }));
           setLastSuggestedStage(null);
+          setEvaluationError(null);
+          setLastEvaluationAttempt(null);
         }}
         onImportState={(imported) => {
           setAppState(imported);
           setLastSuggestedStage(null);
+          setEvaluationError(null);
+          setLastEvaluationAttempt(null);
         }}
         onDeleteAllHistory={handleDeleteAllHistory}
+        highlightPulse={flashTarget === 'sessions-btn'}
       />
 
       {/* Quick 3-Step Onboarding Pop-up */}

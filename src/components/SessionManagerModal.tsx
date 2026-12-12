@@ -24,6 +24,7 @@ interface SessionManagerModalProps {
   onSwitchSession: (sessionId: string) => void;
   onImportState: (nextState: AppPersistedState) => void;
   onDeleteAllHistory: () => void;
+  highlightPulse?: boolean;
 }
 
 export const SessionManagerModal: React.FC<SessionManagerModalProps> = ({
@@ -34,6 +35,7 @@ export const SessionManagerModal: React.FC<SessionManagerModalProps> = ({
   onSwitchSession,
   onImportState,
   onDeleteAllHistory,
+  highlightPulse = false,
 }) => {
   const [importError, setImportError] = useState<string | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
@@ -100,7 +102,13 @@ export const SessionManagerModal: React.FC<SessionManagerModalProps> = ({
       aria-label="Sessions and Local Learning Data"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
     >
-      <div className="custom-scrollbar max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-[#111C22]">
+      <div
+        className={`custom-scrollbar max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border bg-white p-5 shadow-xl dark:bg-[#111C22] ${
+          highlightPulse
+            ? 'animate-flash-once border-cyan-500 ring-2 ring-cyan-500/60 dark:border-cyan-400'
+            : 'border-slate-200 dark:border-slate-800'
+        }`}
+      >
         <div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
           <div>
             <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
