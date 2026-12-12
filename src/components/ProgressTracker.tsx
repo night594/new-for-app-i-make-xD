@@ -51,19 +51,36 @@ export const ProgressTracker: React.FC<ProgressTrackerProps> = ({
             ['Revised Drafts', learningRecords.totalRevisionsSubmitted],
             ['Saved Vocabulary', savedCount],
             ['Vocab Practices', learningRecords.completedVocabPractices],
-          ].map(([label, val]) => (
-            <div
-              key={String(label)}
-              className="rounded-xl border border-slate-200 bg-[#F6FAFA] p-3 dark:border-slate-800 dark:bg-slate-900/60"
-            >
-              <div className="font-mono-num text-xl font-bold text-cyan-800 dark:text-cyan-300">
-                {val}
+          ].map(([label, val], idx) => {
+            const tileTone =
+              idx % 3 === 0
+                ? {
+                    box: 'border-cyan-200/80 bg-cyan-50/55 dark:border-cyan-900/50 dark:bg-cyan-950/25',
+                    num: 'text-cyan-800 dark:text-cyan-300',
+                  }
+                : idx % 3 === 1
+                ? {
+                    box: 'border-indigo-200/80 bg-indigo-50/55 dark:border-indigo-900/50 dark:bg-indigo-950/25',
+                    num: 'text-indigo-800 dark:text-indigo-300',
+                  }
+                : {
+                    box: 'border-amber-200/80 bg-amber-50/55 dark:border-amber-900/50 dark:bg-amber-950/25',
+                    num: 'text-amber-800 dark:text-amber-300',
+                  };
+            return (
+              <div
+                key={String(label)}
+                className={`rounded-xl border p-3 ${tileTone.box}`}
+              >
+                <div className={`font-mono-num text-xl font-bold ${tileTone.num}`}>
+                  {val}
+                </div>
+                <div className="mt-0.5 text-xs text-slate-700 dark:text-slate-300">
+                  {label}
+                </div>
               </div>
-              <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                {label}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">

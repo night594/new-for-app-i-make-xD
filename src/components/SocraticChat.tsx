@@ -383,13 +383,13 @@ export const SocraticChat: React.FC<SocraticChatProps> = ({
                             return (
                               <div
                                 key={key}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-[#111C22]"
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/45 px-3 py-2 text-xs dark:border-indigo-900/60 dark:bg-indigo-950/25"
                               >
                                 <div className="min-w-0 flex-1">
-                                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                                  <span className="font-semibold text-indigo-900 dark:text-indigo-200">
                                     Idea detected ({catLabel}):{' '}
                                   </span>
-                                  <span className="text-slate-600 dark:text-slate-400">
+                                  <span className="text-slate-700 dark:text-slate-300">
                                     “{idea.text}”
                                   </span>
                                 </div>
@@ -400,7 +400,7 @@ export const SocraticChat: React.FC<SocraticChatProps> = ({
                                       onAcceptSuggestedIdea(idea.category, idea.text);
                                       setDismissedIdeaKeys((prev) => ({ ...prev, [key]: true }));
                                     }}
-                                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-cyan-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-cyan-800"
+                                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-indigo-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-800"
                                   >
                                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                                     Add to Idea Board
@@ -472,26 +472,48 @@ export const SocraticChat: React.FC<SocraticChatProps> = ({
           Quick Coaching Assistance
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {quickActions.map((action) => (
-            <button
-              key={action.id}
-              type="button"
-              disabled={isLoading || action.disabled}
-              onClick={action.onClick}
-              className="flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs transition-colors hover:border-cyan-700/60 hover:bg-cyan-50/40 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#111C22] dark:hover:border-cyan-500/60 dark:hover:bg-cyan-950/30"
-            >
-              <span className="text-cyan-700 dark:text-cyan-400">{action.icon}</span>
-              <span className="min-w-0 flex-1 truncate">
-                <span className="font-semibold text-slate-800 dark:text-slate-100">
-                  {action.label}
+          {quickActions.map((action) => {
+            const tone =
+              action.id === 'no-ideas' ||
+              action.id === 'explain-topic' ||
+              action.id === 'another-perspective'
+                ? {
+                    btn: 'border-indigo-200/80 bg-indigo-50/35 hover:border-indigo-400 hover:bg-indigo-50/75 dark:border-indigo-900/50 dark:bg-indigo-950/20 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-950/40',
+                    icon: 'text-indigo-700 dark:text-indigo-300',
+                  }
+                : action.id === 'prev-stage' ||
+                  action.id === 'next-stage' ||
+                  action.id === 'ready-to-write'
+                ? {
+                    btn: 'border-amber-200/80 bg-amber-50/35 hover:border-amber-400 hover:bg-amber-50/75 dark:border-amber-900/50 dark:bg-amber-950/20 dark:hover:border-amber-500/60 dark:hover:bg-amber-950/40',
+                    icon: 'text-amber-700 dark:text-amber-300',
+                  }
+                : {
+                    btn: 'border-cyan-200/80 bg-cyan-50/35 hover:border-cyan-500 hover:bg-cyan-50/75 dark:border-cyan-900/50 dark:bg-cyan-950/20 dark:hover:border-cyan-500/60 dark:hover:bg-cyan-950/40',
+                    icon: 'text-cyan-700 dark:text-cyan-300',
+                  };
+
+            return (
+              <button
+                key={action.id}
+                type="button"
+                disabled={isLoading || action.disabled}
+                onClick={action.onClick}
+                className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${tone.btn}`}
+              >
+                <span className={tone.icon}>{action.icon}</span>
+                <span className="min-w-0 flex-1 truncate">
+                  <span className="font-semibold text-slate-800 dark:text-slate-100">
+                    {action.label}
+                  </span>
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {' '}
+                    — {action.viLabel}
+                  </span>
                 </span>
-                <span className="text-slate-500 dark:text-slate-400">
-                  {' '}
-                  — {action.viLabel}
-                </span>
-              </span>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
 

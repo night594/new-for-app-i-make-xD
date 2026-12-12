@@ -42,6 +42,20 @@ export const StageTracker: React.FC<StageTrackerProps> = ({
           const isCompleted = stage.id < currentStage;
           const isSuggested = suggestedStage === stage.id && !isActive;
 
+          const phaseIdleClass =
+            stage.id <= 3
+              ? 'border-cyan-200/70 bg-cyan-50/35 text-slate-700 hover:border-cyan-600/60 hover:bg-cyan-50/70 dark:border-cyan-900/40 dark:bg-cyan-950/20 dark:text-slate-300 dark:hover:border-cyan-500/60'
+              : stage.id <= 6
+              ? 'border-indigo-200/70 bg-indigo-50/35 text-slate-700 hover:border-indigo-500/60 hover:bg-indigo-50/70 dark:border-indigo-900/40 dark:bg-indigo-950/20 dark:text-slate-300 dark:hover:border-indigo-500/60'
+              : 'border-amber-200/70 bg-amber-50/35 text-slate-700 hover:border-amber-500/60 hover:bg-amber-50/70 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-slate-300 dark:hover:border-amber-500/60';
+
+          const phaseNumTone =
+            stage.id <= 3
+              ? 'text-cyan-700 dark:text-cyan-300'
+              : stage.id <= 6
+              ? 'text-indigo-700 dark:text-indigo-300'
+              : 'text-amber-700 dark:text-amber-300';
+
           return (
             <button
               key={stage.id}
@@ -49,21 +63,15 @@ export const StageTracker: React.FC<StageTrackerProps> = ({
               onClick={() => onSelectStage(stage.id)}
               className={`group relative flex min-h-[48px] min-w-[148px] shrink-0 flex-col justify-between rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700 sm:min-w-0 ${
                 isActive
-                  ? 'border-cyan-700 bg-cyan-50/90 text-slate-900 dark:border-cyan-500 dark:bg-cyan-950/60 dark:text-slate-100'
+                  ? 'border-cyan-700 bg-cyan-50 text-slate-900 shadow-xs dark:border-cyan-400 dark:bg-cyan-950/65 dark:text-slate-100'
                   : isSuggested
-                  ? 'border-amber-600/60 bg-amber-50/60 text-slate-800 hover:border-amber-600 dark:border-amber-500/60 dark:bg-amber-950/30 dark:text-slate-200'
-                  : 'border-slate-200 bg-slate-50/60 text-slate-700 hover:border-cyan-700/50 hover:bg-white dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-300 dark:hover:border-cyan-600/50 dark:hover:bg-slate-900'
+                  ? 'border-amber-600/80 bg-amber-50/80 text-slate-900 hover:border-amber-600 dark:border-amber-500/70 dark:bg-amber-950/40 dark:text-slate-100'
+                  : phaseIdleClass
               }`}
               aria-current={isActive ? 'step' : undefined}
             >
               <div className="flex items-center justify-between gap-1.5">
-                <span
-                  className={`font-mono-num text-[11px] font-semibold ${
-                    isActive
-                      ? 'text-cyan-800 dark:text-cyan-300'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
+                <span className={`font-mono-num text-[11px] font-semibold ${phaseNumTone}`}>
                   0{stage.id}
                 </span>
                 {isCompleted ? (

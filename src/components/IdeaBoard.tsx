@@ -31,19 +31,37 @@ export const IdeaBoard: React.FC<IdeaBoardProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-[#F6FAFA] p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
+      <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/45 p-3 text-xs text-slate-700 dark:border-indigo-900/50 dark:bg-indigo-950/25 dark:text-slate-300">
         Organize your own thinking here. Ideas are auto-saved locally and belong strictly to you.
       </div>
 
-      {IDEA_CATEGORIES.map((cat) => {
+      {IDEA_CATEGORIES.map((cat, catIdx) => {
         const items = ideaBoard[cat.key] || [];
+        const categoryTone =
+          catIdx % 3 === 0
+            ? {
+                card: 'border-cyan-200/80 bg-cyan-50/25 dark:border-cyan-900/50 dark:bg-cyan-950/15',
+                title: 'text-cyan-900 dark:text-cyan-200',
+                btn: 'bg-cyan-700 hover:bg-cyan-800',
+              }
+            : catIdx % 3 === 1
+            ? {
+                card: 'border-indigo-200/80 bg-indigo-50/25 dark:border-indigo-900/50 dark:bg-indigo-950/15',
+                title: 'text-indigo-900 dark:text-indigo-200',
+                btn: 'bg-indigo-700 hover:bg-indigo-800',
+              }
+            : {
+                card: 'border-amber-200/80 bg-amber-50/25 dark:border-amber-900/50 dark:bg-amber-950/15',
+                title: 'text-amber-900 dark:text-amber-200',
+                btn: 'bg-amber-700 hover:bg-amber-800',
+              };
         return (
           <div
             key={cat.key}
-            className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-[#111C22]"
+            className={`rounded-xl border p-3.5 ${categoryTone.card}`}
           >
             <div className="mb-2 flex items-baseline justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h3 className={`text-sm font-semibold ${categoryTone.title}`}>
                 {cat.label}
               </h3>
               <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -58,7 +76,7 @@ export const IdeaBoard: React.FC<IdeaBoardProps> = ({
                   return (
                     <li
                       key={item.id}
-                      className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/50"
+                      className="flex items-start justify-between gap-2 rounded-lg border border-slate-200/90 bg-white p-2.5 text-xs dark:border-slate-800 dark:bg-[#111C22]"
                     >
                       {isEditing ? (
                         <div className="flex flex-1 flex-col gap-2">

@@ -41,7 +41,7 @@ export const PedagogicalGuide: React.FC = () => {
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111C22]">
         <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
-          MindSpark Guide
+          Socratic Chatbot Guide
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
           Core philosophy: <strong className="text-cyan-800 dark:text-cyan-300">You are the GUIDE. I am the MAIN WRITER.</strong> (AI dẫn dắt tư duy; bạn là người trực tiếp viết bài.)

@@ -188,60 +188,143 @@ export function triggerFileDownload(filename: string, content: string, mimeType:
   URL.revokeObjectURL(url);
 }
 
-export function exportSessionAsMarkdown(session: WritingSession): string {
-  const lines: string[] = [];
-  lines.push(`# MindSpark — Writing Session`);
-  lines.push(`- **Topic:** ${session.topic || 'Not specified'}`);
-  lines.push(`- **Stage:** ${session.currentStage}/8`);
-  lines.push(`- **Date:** ${new Date(session.createdAt).toLocaleString()}`);
-  lines.push('');
-
-  lines.push(`## My Idea Board`);
+function getNonEmptyIdeaGroups(session: WritingSession): Array<{ label: string; items: string[] }> {
   const board = session.ideaBoard;
   const labels: Array<[keyof IdeaBoardData, string]> = [
-    ['topic', 'My Writing Topic'],
-    ['mainOpinion', 'My Main Opinion'],
-    ['reason1', 'Supporting Reason 1'],
-    ['reason2', 'Supporting Reason 2'],
-    ['examples', 'Examples and Details'],
-    ['perspectives', 'Alternative Perspectives'],
-    ['finalMessage', 'My Final Message'],
+    ['topic', 'Chủ đề'],
+    ['mainOpinion', 'Quan điểm chính'],
+    ['reason1', 'Lý do 1'],
+    ['reason2', 'Lý do 2'],
+    ['examples', 'Ví dụ minh họa'],
+    ['perspectives', 'Góc nhìn khác'],
+    ['finalMessage', 'Kết luận'],
   ];
-  for (const [key, label] of labels) {
-    const items = board[key] || [];
-    lines.push(`### ${label}`);
-    if (items.length === 0) {
-      lines.push(`_None recorded_`);
-    } else {
-      items.forEach((i) => lines.push(`- ${i.text}`));
-    }
-    lines.push('');
-  }
+  return labels
+    .map(([key, label]) => ({
+      label,
+      items: (board[key] || []).map((i) => i.text.trim()).filter(Boolean),
+    }))
+    .filter((group) => group.items.length > 0);
+}
 
-  lines.push(`## Current Draft`);
-  lines.push(session.currentDraft.trim() || '_No draft written yet._');
+export function exportSessionAsMarkdown(session: WritingSession): string {
+  const lines: string[] = [];
+  const draftText = session.currentDraft.trim();
+  const wordCount = draftText ? draftText.split(/\s+/).length : 0;
+  const latestVersion = session.draftVersions[session.draftVersions.length - 1];
+  const evaluation = latestVersion?.examinerEvaluation;
+  const ideaGroups = getNonEmptyIdeaGroups(session);
+
+  lines.push(`# Socratic Chatbot — Tóm tắt bài viết`);
+  lines.push(`- **Chủ đề:** ${session.topic.trim() || 'Chưa đặt chủ đề'}`);
+  lines.push(`- **Tiến độ:** Giai đoạn ${session.currentStage}/8`);
+  lines.push(`- **Cập nhật:** ${new Date(session.updatedAt || session.createdAt).toLocaleDateString()}`);
   lines.push('');
 
-  if (session.draftVersions.length > 0) {
-    lines.push(`## Draft & Revision History`);
-    session.draftVersions.forEach((dv) => {
-      lines.push(`### Version ${dv.versionNumber} (${dv.wordCount} words — ${new Date(dv.submittedAt).toLocaleString()})`);
-      lines.push(dv.text);
-      if (dv.feedbackMarkdown) {
-        lines.push('');
-        lines.push(`#### Diagnostic Feedback`);
-        lines.push(dv.feedbackMarkdown);
-      }
-      lines.push('');
+  lines.push(`## 1. Dàn ý trọng tâm`);
+  if (ideaGroups.length === 0) {
+    lines.push(`- Chưa lưu ý tưởng nào.`);
+  } else {
+    ideaGroups.forEach((group) => {
+      lines.push(`- **${group.label}:** ${group.items.join(' | ')}`);
     });
   }
+  lines.push('');
 
-  lines.push(`## Coaching Dialogue`);
-  session.messages.forEach((m) => {
-    lines.push(`**${m.role === 'user' ? 'Student' : 'AI Coach'}:**`);
-    lines.push(m.content);
-    lines.push('');
-  });
+  lines.push(`## 2. Bài viết của tôi (${wordCount} từ)`);
+  lines.push(draftText || '_Chưa có bài viết._');
+  lines.push('');
+
+  if (evaluation) {
+    lines.push(`## 3. Chấm điểm & Sửa lỗi trọng tâm (Draft v${latestVersion.versionNumber})`);
+    lines.push(
+      `- **Điểm (${evaluation.overallScore.scaleLabel}):** ${evaluation.overallScore.scoreValue}`
+    );
+    lines.push(`- **Nhận xét:** ${evaluation.overallScore.taskCompletionComment}`);
+    if (evaluation.strengths.length > 0) {
+      lines.push(`- **Điểm tốt:** ${evaluation.strengths.slice(0, 3).join(' | ')}`);
+    }
+    if (evaluation.errorCorrections.length > 0) {
+      lines.push('');
+      lines.push(`### Lỗi cần sửa`);
+      evaluation.errorCorrections.forEach((err) => {
+        lines.push(
+          `- "${err.originalSentence}" -> "${err.correctedSentence}" (${err.explanation})`
+        );
+      });
+    }
+    if (evaluation.upgrades.length > 0) {
+      lines.push('');
+      lines.push(`### Gợi ý nâng cấp`);
+      evaluation.upgrades.forEach((up) => {
+        lines.push(`- "${up.original}" -> **${up.upgraded}**`);
+      });
+    }
+    if (evaluation.rewrittenVersion) {
+      lines.push('');
+      lines.push(`### Bài viết lại hoàn chỉnh`);
+      lines.push(evaluation.rewrittenVersion);
+    }
+  } else if (latestVersion?.feedbackMarkdown) {
+    lines.push(`## 3. Nhận xét gần nhất (Draft v${latestVersion.versionNumber})`);
+    lines.push(latestVersion.feedbackMarkdown.trim());
+  }
+
+  return lines.join('\n');
+}
+
+export function exportSessionAsText(session: WritingSession): string {
+  const lines: string[] = [];
+  const draftText = session.currentDraft.trim();
+  const wordCount = draftText ? draftText.split(/\s+/).length : 0;
+  const latestVersion = session.draftVersions[session.draftVersions.length - 1];
+  const evaluation = latestVersion?.examinerEvaluation;
+  const ideaGroups = getNonEmptyIdeaGroups(session);
+
+  lines.push(`SOCRATIC CHATBOT — TÓM TẮT BÀI VIẾT`);
+  lines.push(`Chủ đề: ${session.topic.trim() || 'Chưa đặt chủ đề'}`);
+  lines.push(`Tiến độ: Giai đoạn ${session.currentStage}/8`);
+  lines.push('');
+
+  lines.push(`1. DÀN Ý TRỌNG TÂM`);
+  if (ideaGroups.length === 0) {
+    lines.push(`- Chưa lưu ý tưởng nào.`);
+  } else {
+    ideaGroups.forEach((group) => {
+      lines.push(`- ${group.label}: ${group.items.join(' | ')}`);
+    });
+  }
+  lines.push('');
+
+  lines.push(`2. BÀI VIẾT CỦA TÔI (${wordCount} từ)`);
+  lines.push(draftText || '(Chưa có bài viết)');
+  lines.push('');
+
+  if (evaluation) {
+    lines.push(`3. CHẤM ĐIỂM & SỬA LỖI TRỌNG TÂM`);
+    lines.push(`- Điểm (${evaluation.overallScore.scaleLabel}): ${evaluation.overallScore.scoreValue}`);
+    lines.push(`- Nhận xét: ${evaluation.overallScore.taskCompletionComment}`);
+    if (evaluation.strengths.length > 0) {
+      lines.push(`- Điểm tốt: ${evaluation.strengths.slice(0, 3).join(' | ')}`);
+    }
+    if (evaluation.errorCorrections.length > 0) {
+      lines.push(`- Lỗi cần sửa:`);
+      evaluation.errorCorrections.forEach((err) => {
+        lines.push(`  • ${err.originalSentence} -> ${err.correctedSentence} (${err.explanation})`);
+      });
+    }
+    if (evaluation.upgrades.length > 0) {
+      lines.push(`- Gợi ý nâng cấp:`);
+      evaluation.upgrades.forEach((up) => {
+        lines.push(`  • ${up.original} -> ${up.upgraded}`);
+      });
+    }
+    if (evaluation.rewrittenVersion) {
+      lines.push('');
+      lines.push(`BÀI VIẾT LẠI HOÀN CHỈNH:`);
+      lines.push(evaluation.rewrittenVersion);
+    }
+  }
 
   return lines.join('\n');
 }

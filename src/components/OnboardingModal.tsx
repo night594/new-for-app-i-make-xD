@@ -11,16 +11,28 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClos
   const steps = [
     {
       icon: <Compass className="h-4 w-4 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />,
+      cardTone:
+        'border-cyan-200/80 bg-cyan-50/60 dark:border-cyan-900/60 dark:bg-cyan-950/30',
+      iconTone: 'bg-cyan-100 dark:bg-cyan-900/70',
+      titleTone: 'text-cyan-900 dark:text-cyan-200',
       title: '1. Chọn chủ đề:',
       line: 'Nhập đề bài vào chat & trả lời gợi ý.',
     },
     {
-      icon: <BookOpen className="h-4 w-4 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />,
+      icon: <BookOpen className="h-4 w-4 text-indigo-700 dark:text-indigo-300" aria-hidden="true" />,
+      cardTone:
+        'border-indigo-200/80 bg-indigo-50/60 dark:border-indigo-900/60 dark:bg-indigo-950/30',
+      iconTone: 'bg-indigo-100 dark:bg-indigo-900/70',
+      titleTone: 'text-indigo-900 dark:text-indigo-200',
       title: '2. Gom ý & từ:',
       line: 'Lưu từ B1–B2 hay lên Idea Board.',
     },
     {
-      icon: <PenLine className="h-4 w-4 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />,
+      icon: <PenLine className="h-4 w-4 text-amber-700 dark:text-amber-300" aria-hidden="true" />,
+      cardTone:
+        'border-amber-200/80 bg-amber-50/60 dark:border-amber-900/60 dark:bg-amber-950/30',
+      iconTone: 'bg-amber-100 dark:bg-amber-900/70',
+      titleTone: 'text-amber-900 dark:text-amber-200',
       title: '3. Tự viết & sửa:',
       line: 'Viết 120–150 từ & bấm Submit Draft.',
     },
@@ -60,7 +72,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClos
             <div className="mb-5 pr-8">
               <div className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-800 dark:text-cyan-300">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>MindSpark</span>
+                <span>Socratic Chatbot</span>
               </div>
               <h2
                 id="onboarding-title"
@@ -74,13 +86,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClos
               {steps.map((step) => (
                 <div
                   key={step.title}
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-[#F6FAFA] px-3.5 py-3 dark:border-slate-800 dark:bg-slate-900/60"
+                  className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 ${step.cardTone}`}
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-100 dark:bg-cyan-950">
+                  <div
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${step.iconTone}`}
+                  >
                     {step.icon}
                   </div>
                   <p className="min-w-0 truncate text-xs sm:text-[13px] text-slate-700 dark:text-slate-300">
-                    <strong className="font-semibold text-slate-900 dark:text-slate-100">
+                    <strong className={`font-semibold ${step.titleTone}`}>
                       {step.title}
                     </strong>{' '}
                     {step.line}

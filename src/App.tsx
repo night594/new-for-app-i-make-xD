@@ -739,10 +739,10 @@ export default function App() {
       case 'learning':
         return (
           <div className="space-y-4">
-            <div className="rounded-xl border border-slate-200 bg-[#F6FAFA] p-3.5 dark:border-slate-800 dark:bg-slate-900/50">
+            <div className="rounded-xl border border-cyan-200/80 bg-cyan-50/40 p-3.5 dark:border-cyan-900/50 dark:bg-cyan-950/20">
               <label
                 htmlFor="topic-input"
-                className="block text-xs font-semibold text-slate-800 dark:text-slate-200"
+                className="block text-xs font-semibold text-cyan-900 dark:text-cyan-200"
               >
                 Current Writing Topic (Any Topic Allowed)
               </label>
@@ -752,21 +752,21 @@ export default function App() {
                 value={activeSession.topic}
                 onChange={(e) => handleUpdateTopic(e.target.value)}
                 placeholder="Type any writing topic or prompt..."
-                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-cyan-700 focus:outline-none dark:border-slate-700 dark:bg-[#111C22] dark:text-slate-100"
+                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-cyan-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-cyan-700 focus:outline-none dark:border-slate-700 dark:bg-[#111C22] dark:text-slate-100"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#111C22]">
-                <div className="font-mono-num text-lg font-bold text-cyan-800 dark:text-cyan-300">
+              <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/45 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/25">
+                <div className="font-mono-num text-lg font-bold text-indigo-800 dark:text-indigo-300">
                   Stage {currentStageObj.id}/8
                 </div>
                 <div className="mt-0.5 truncate text-xs font-medium text-slate-700 dark:text-slate-300">
                   {currentStageObj.title}
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#111C22]">
-                <div className="font-mono-num text-lg font-bold text-cyan-800 dark:text-cyan-300">
+              <div className="rounded-xl border border-amber-200/80 bg-amber-50/45 p-3 dark:border-amber-900/50 dark:bg-amber-950/25">
+                <div className="font-mono-num text-lg font-bold text-amber-800 dark:text-amber-300">
                   {countDraftWords(activeSession.currentDraft)} / 150
                 </div>
                 <div className="mt-0.5 text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -878,7 +878,7 @@ export default function App() {
             className="font-display inline-flex shrink-0 items-center gap-1.5 text-left text-lg font-bold tracking-tight whitespace-nowrap text-cyan-800 dark:text-cyan-300"
           >
             <Sparkles className="h-4 w-4 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
-            <span>MindSpark</span>
+            <span>Socratic Chatbot</span>
           </button>
 
           {/* Zone 2: Desktop Navigation Links */}
@@ -970,10 +970,10 @@ export default function App() {
         <section
           id="top-quick-guide"
           aria-label="Hướng dẫn nhanh"
-          className={`mb-4 rounded-2xl border bg-cyan-50/85 p-3.5 shadow-xs transition-shadow sm:p-4 dark:bg-cyan-950/35 ${
+          className={`mb-4 rounded-2xl border bg-white p-3.5 shadow-xs transition-shadow sm:p-4 dark:bg-[#111C22] ${
             flashTarget === 'quick-guide'
               ? 'animate-flash-once border-cyan-600 ring-2 ring-cyan-500/70 dark:border-cyan-400'
-              : 'border-cyan-200 dark:border-cyan-900/70'
+              : 'border-slate-200 dark:border-slate-800'
           }`}
         >
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -993,20 +993,20 @@ export default function App() {
             </button>
           </div>
           <div className="grid gap-2 text-xs sm:grid-cols-3">
-            <div className="rounded-xl border border-cyan-200/80 bg-white px-3 py-2 dark:border-cyan-900/50 dark:bg-[#111C22]">
-              <span className="font-semibold text-cyan-800 dark:text-cyan-300">1. Chọn chủ đề:</span>{' '}
+            <div className="rounded-xl border border-cyan-200/85 bg-cyan-50/65 px-3 py-2.5 dark:border-cyan-900/60 dark:bg-cyan-950/30">
+              <span className="font-semibold text-cyan-900 dark:text-cyan-200">1. Chọn chủ đề:</span>{' '}
               <span className="text-slate-700 dark:text-slate-300">
                 Nhập đề bài vào chat &amp; trả lời gợi ý.
               </span>
             </div>
-            <div className="rounded-xl border border-cyan-200/80 bg-white px-3 py-2 dark:border-cyan-900/50 dark:bg-[#111C22]">
-              <span className="font-semibold text-cyan-800 dark:text-cyan-300">2. Gom ý &amp; từ:</span>{' '}
+            <div className="rounded-xl border border-indigo-200/85 bg-indigo-50/65 px-3 py-2.5 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+              <span className="font-semibold text-indigo-900 dark:text-indigo-200">2. Gom ý &amp; từ:</span>{' '}
               <span className="text-slate-700 dark:text-slate-300">
                 Lưu từ B1–B2 hay lên Idea Board.
               </span>
             </div>
-            <div className="rounded-xl border border-cyan-200/80 bg-white px-3 py-2 dark:border-cyan-900/50 dark:bg-[#111C22]">
-              <span className="font-semibold text-cyan-800 dark:text-cyan-300">3. Tự viết &amp; sửa:</span>{' '}
+            <div className="rounded-xl border border-amber-200/85 bg-amber-50/65 px-3 py-2.5 dark:border-amber-900/60 dark:bg-amber-950/30">
+              <span className="font-semibold text-amber-900 dark:text-amber-200">3. Tự viết &amp; sửa:</span>{' '}
               <span className="text-slate-700 dark:text-slate-300">
                 Viết 120–150 từ &amp; bấm Submit Draft.
               </span>
@@ -1015,11 +1015,11 @@ export default function App() {
         </section>
 
         {/* Introduction / Hero Section */}
-        <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-[#111C22]">
+        <section className="mb-5 rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-[#F6FAFA] to-cyan-50/55 p-4 shadow-xs sm:p-6 dark:border-slate-800 dark:from-[#111C22] dark:via-[#111C22] dark:to-cyan-950/25">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="max-w-3xl">
               <div className="mb-1 text-xs font-semibold text-cyan-800 dark:text-cyan-300">
-                MindSpark · Thinking &amp; Writing Assistant
+                Socratic Chatbot · Thinking &amp; Writing Assistant
               </div>
               <h1 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
                 Personal Socratic English Writing Coach
@@ -1337,7 +1337,7 @@ export default function App() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-display font-bold text-slate-800 dark:text-slate-200">
-              MindSpark
+              Socratic Chatbot
             </span>
             <span aria-hidden="true">·</span>
             <span>You are the GUIDE. I am the MAIN WRITER.</span>

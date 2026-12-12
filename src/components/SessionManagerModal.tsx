@@ -11,6 +11,7 @@ import {
 import type { AppPersistedState, WritingSession } from '../shared/types.ts';
 import {
   exportSessionAsMarkdown,
+  exportSessionAsText,
   exportVocabularyAsCsv,
   normalizeImportedState,
   triggerFileDownload,
@@ -61,7 +62,7 @@ export const SessionManagerModal: React.FC<SessionManagerModalProps> = ({
   };
 
   const handleExportSessionTxt = () => {
-    const txt = exportSessionAsMarkdown(activeSession).replace(/[#*_`]/g, '');
+    const txt = exportSessionAsText(activeSession);
     triggerFileDownload(
       `session-${activeSession.title.toLowerCase().replace(/[^a-z0-9]+/gi, '-') || 'writing'}.txt`,
       txt,
@@ -178,23 +179,28 @@ export const SessionManagerModal: React.FC<SessionManagerModalProps> = ({
         </div>
 
         {/* Export & Import */}
-        <div className="mb-5 space-y-2 border-t border-slate-200 pt-4 dark:border-slate-800">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            Export &amp; Import
-          </h3>
+        <div className="mb-5 space-y-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              Xuất bản &amp; Sao lưu (Export &amp; Import)
+            </h3>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+              Bản xuất chỉ giữ phần trọng tâm: Chủ đề, Dàn ý đã lưu, Bài viết và Điểm sửa lỗi.
+            </p>
+          </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-cyan-200/80 bg-cyan-50/45 px-3 py-2 text-xs font-semibold text-cyan-950 hover:bg-cyan-50 dark:border-cyan-900/50 dark:bg-cyan-950/25 dark:text-cyan-200"
             >
               <Download className="h-4 w-4 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
-              Export All Data (JSON)
+              Sao lưu toàn bộ (JSON)
             </button>
 
-            <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-cyan-200/80 bg-cyan-50/45 px-3 py-2 text-xs font-semibold text-cyan-950 hover:bg-cyan-50 dark:border-cyan-900/50 dark:bg-cyan-950/25 dark:text-cyan-200">
               <Upload className="h-4 w-4 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
-              Import Backup (JSON)
+              Khôi phục sao lưu (JSON)
               <input
                 ref={fileInputRef}
                 type="file"
@@ -207,19 +213,19 @@ export const SessionManagerModal: React.FC<SessionManagerModalProps> = ({
             <button
               type="button"
               onClick={handleExportSessionMd}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/40 px-3 py-2 text-xs font-medium text-indigo-950 hover:bg-indigo-50 dark:border-indigo-900/50 dark:bg-indigo-950/20 dark:text-indigo-200"
             >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              Export Session (Markdown)
+              <FileText className="h-4 w-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+              Xuất tóm tắt (.MD)
             </button>
 
             <button
               type="button"
               onClick={handleExportSessionTxt}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-200/80 bg-amber-50/40 px-3 py-2 text-xs font-medium text-amber-950 hover:bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-200"
             >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              Export Session (TXT)
+              <FileText className="h-4 w-4 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+              Xuất bản đọc nhanh (.TXT)
             </button>
 
             <button
@@ -229,7 +235,7 @@ export const SessionManagerModal: React.FC<SessionManagerModalProps> = ({
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:col-span-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              Download Vocabulary Records (CSV)
+              Tải danh sách Từ vựng (.CSV)
             </button>
           </div>
           {importError && (
