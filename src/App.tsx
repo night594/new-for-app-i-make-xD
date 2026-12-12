@@ -3,15 +3,18 @@ import {
   BookOpen,
   Compass,
   FolderArchive,
+  HelpCircle,
   Layers,
   MessageSquare,
   Moon,
   PenLine,
   PlusCircle,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
 import { IdeaBoard } from './components/IdeaBoard.tsx';
+import { OnboardingModal } from './components/OnboardingModal.tsx';
 import { PedagogicalGuide } from './components/PedagogicalGuide.tsx';
 import { ProgressTracker } from './components/ProgressTracker.tsx';
 import { SessionManagerModal } from './components/SessionManagerModal.tsx';
@@ -45,6 +48,8 @@ type PrimaryView = 'studio' | 'vocabulary' | 'progress' | 'prompt' | 'guide';
 type RightPanelTab = 'learning' | 'vocabulary' | 'ideas' | 'progress' | 'prompt' | 'guide';
 type MobileTab = 'coach' | 'write' | 'ideas' | 'vocab' | 'more';
 
+const ONBOARDING_STORAGE_KEY = 'mindspark_onboarding_seen_v1';
+
 export default function App() {
   const [appState, setAppState] = useState<AppPersistedState>(() => loadAppState());
   const [primaryView, setPrimaryView] = useState<PrimaryView>('studio');
@@ -54,7 +59,18 @@ export default function App() {
   const [isCoachLoading, setIsCoachLoading] = useState(false);
   const [showNewSessionConfirm, setShowNewSessionConfirm] = useState(false);
   const [showSessionModal, setShowSessionModal] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.localStorage) return true;
+    return window.localStorage.getItem(ONBOARDING_STORAGE_KEY) !== 'true';
+  });
   const [lastSuggestedStage, setLastSuggestedStage] = useState<LearningStageId | null>(null);
+
+  const handleCloseOnboarding = () => {
+    setShowOnboarding(false);
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, 'true');
+    }
+  };
 
   const activeSession: WritingSession = useMemo(() => {
     return (
@@ -726,9 +742,10 @@ export default function App() {
               setPrimaryView('studio');
               setMobileTab('coach');
             }}
-            className="font-display shrink-0 text-left text-lg font-bold tracking-tight whitespace-nowrap text-cyan-800 dark:text-cyan-300"
+            className="font-display inline-flex shrink-0 items-center gap-1.5 text-left text-lg font-bold tracking-tight whitespace-nowrap text-cyan-800 dark:text-cyan-300"
           >
-            Study with AI
+            <Sparkles className="h-4 w-4 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+            <span>MindSpark</span>
           </button>
 
           {/* Zone 2: Desktop Navigation Links */}
@@ -763,25 +780,37 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: New Session + Theme Toggle */}
-          <div className="flex shrink-0 items-center gap-2">
+          {/* Zone 3: Hướng dẫn + New Session + Theme Toggle */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setShowOnboarding(true)}
+              aria-label="Mở hướng dẫn sử dụng"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
+              <span>Hướng dẫn</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setShowSessionModal(true)}
               aria-label="Manage saved sessions and export data"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-700 hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="hidden min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-700 hover:bg-slate-50 sm:inline-flex lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             >
               <FolderArchive className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Sessions</span>
+              <span>Sessions</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowNewSessionConfirm(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-cyan-700 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-cyan-800"
+              aria-label="Start a new writing session"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-xl bg-cyan-700 px-2.5 py-2 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-cyan-800 sm:px-3.5"
             >
-              <PlusCircle className="h-4 w-4" aria-hidden="true" />
-              <span>New Session</span>
+              <PlusCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+              <span className="sm:hidden">Mới</span>
+              <span className="hidden sm:inline">New Session</span>
             </button>
 
             <button
@@ -804,10 +833,13 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
-        {/* Introduction Section */}
+        {/* Introduction / Hero Section */}
         <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-[#111C22]">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="max-w-3xl">
+              <div className="mb-1 text-xs font-semibold text-cyan-800 dark:text-cyan-300">
+                MindSpark · Thinking &amp; Writing Assistant
+              </div>
               <h1 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100">
                 Personal Socratic English Writing Coach
               </h1>
@@ -1087,6 +1119,47 @@ export default function App() {
         </div>
       </main>
 
+      {/* Quiet Academic Footer */}
+      <footer className="mx-auto mt-8 max-w-7xl border-t border-slate-200 px-4 py-6 text-xs text-slate-500 sm:px-6 dark:border-slate-800 dark:text-slate-400">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-display font-bold text-slate-800 dark:text-slate-200">
+              MindSpark
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>You are the GUIDE. I am the MAIN WRITER.</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setShowOnboarding(true)}
+              className="font-medium text-cyan-800 hover:underline dark:text-cyan-300"
+            >
+              Hướng dẫn nhanh
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPrimaryView('guide');
+                setMobileTab('more');
+                setRightTab('guide');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="hover:text-slate-800 hover:underline dark:hover:text-slate-200"
+            >
+              Pedagogical Guide
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSessionModal(true)}
+              className="hover:text-slate-800 hover:underline dark:hover:text-slate-200"
+            >
+              Local Data &amp; Backup
+            </button>
+          </div>
+        </div>
+      </footer>
+
       {/* Mobile Fixed Bottom Tab Bar (Thumb-Zone Ergonomics, <= 15% height) */}
       <nav
         aria-label="Mobile Bottom Navigation"
@@ -1181,6 +1254,9 @@ export default function App() {
         }}
         onDeleteAllHistory={handleDeleteAllHistory}
       />
+
+      {/* Quick 3-Step Onboarding Pop-up */}
+      <OnboardingModal isOpen={showOnboarding} onClose={handleCloseOnboarding} />
     </div>
   );
 }

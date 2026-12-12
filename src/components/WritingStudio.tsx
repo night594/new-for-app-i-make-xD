@@ -116,7 +116,7 @@ export const WritingStudio: React.FC<WritingStudioProps> = ({
 
   const handleDownloadDraft = () => {
     const content = [
-      `Study with AI — Independent Writing Draft`,
+      `MindSpark — Independent Writing Draft`,
       `Topic: ${topic || 'Not specified'}`,
       `Word Count: ${wordCount} words`,
       `Saved: ${new Date().toLocaleString()}`,

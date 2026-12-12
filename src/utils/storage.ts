@@ -190,7 +190,7 @@ export function triggerFileDownload(filename: string, content: string, mimeType:
 
 export function exportSessionAsMarkdown(session: WritingSession): string {
   const lines: string[] = [];
-  lines.push(`# Study with AI — Writing Session`);
+  lines.push(`# MindSpark — Writing Session`);
   lines.push(`- **Topic:** ${session.topic || 'Not specified'}`);
   lines.push(`- **Stage:** ${session.currentStage}/8`);
   lines.push(`- **Date:** ${new Date(session.createdAt).toLocaleString()}`);
